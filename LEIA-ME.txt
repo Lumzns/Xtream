@@ -1,0 +1,114 @@
+Xtream no celular — como usar (v1.1 pública)
+============================================
+
+O que é: um app Android que recebe a tela + áudio do teu Xbox 360
+pela rede, usando o Xbox360Stream.xex. Sem placa de captura e sem PC:
+o celular vira o "PC" que recebe e grava. Testado num Xbox 360 RGH de
+verdade em 13/12/2026 (vídeo 640x480 ~24 FPS com áudio, gravação MP4,
+inclusive duas gravações seguidas na v1.1). Esta versão pública é só
+assistir e gravar — sem live.
+
+O que tu precisa
+----------------
+- O APK: Xtream v1.1 — [link do APK]
+- Xbox360Stream.xex e PERFORMER-AV.ini (da pasta USB do zip original)
+- Um pendrive pro Xbox (o .xex e o .ini vão na RAIZ dele)
+- Xbox 360 RGH e celular na MESMA rede (mesmo Wi-Fi/roteador). Cabo
+  de rede no Xbox é melhor que Wi-Fi, se der.
+
+ATENÇÃO — o .xex NÃO é um jogo/title
+------------------------------------
+O Xbox360Stream.xex é um MÓDULO (load module), não um título.
+Clicar nele no Aurora/XeXMenu com o botão A NÃO faz nada.
+Ele carrega pelo module loader do XBGuard. Se ele estiver num slot
+de plugin do DashLaunch, tira de lá primeiro — senão pode carregar
+duas vezes (boot + loader).
+
+LIMITAÇÃO IMPORTANTE — abrir/trocar de jogo
+-------------------------------------------
+Carrega o módulo JÁ DENTRO do jogo que tu vai gravar.
+Abrir um jogo, ou trocar de jogo, com o módulo já carregado faz a
+tela do streaming travar e a conexão se perder. Tocar num preset
+(640x480 · 30 FPS etc.) NÃO destrava — o módulo perde a conexão.
+Recuperação: reinicia o Xbox, abre o jogo novo e carrega o módulo
+de novo pelo XBGuard, já dentro dele. Dentro do jogo já aberto, a
+captura roda lisa por minutos.
+
+Jogo pesado pode engasgar (o Xbox captura e comprime a imagem
+enquanto roda o jogo). Nesses casos usa o preset Leve Q45.
+
+Passo a passo
+-------------
+1. Instala o APK v1.1. O Android avisa de "fonte desconhecida" —
+   permite, é normal pra APK fora da Play Store.
+
+2. Abre o app "Xtream" e confere o IP no topo. O PERFORMER-AV.ini
+   tem que ter esse mesmo IP na linha PC_IP. Se o IP do celular
+   mudar (reconectar no Wi-Fi), ajusta o INI e salva.
+
+3. Coloca Xbox360Stream.xex e PERFORMER-AV.ini soltos na RAIZ do
+   pendrive (sem pasta), pluga no Xbox.
+
+4. Abre o jogo que tu vai gravar e deixa o app ABERTO em
+   "Aguardando o Xbox..." antes de carregar o módulo. O log do app
+   mostra "Escutando em 0.0.0.0:36000, aguardando Xbox...".
+
+5. No XBGuard, abre o module loader e carrega o Xbox360Stream.xex
+   JÁ DENTRO do jogo. Em poucos segundos o app mostra
+   "Xbox conectado", a imagem do jogo aparece e o som sai pelo
+   celular.
+
+6. "Ele não tá conectando de novo?" O XBGuard não tem botão de
+   descarregar o módulo, e carregar por cima do módulo antigo
+   parado não conecta. O jeito confiável: reinicia o Xbox (limpa
+   o módulo da memória), deixa o app aguardando e carrega o módulo
+   de novo pelo XBGuard, já dentro do jogo.
+
+Gravando
+--------
+- Botão ● GRAVAR → salva MP4 (H.264 + AAC) em Movies/360Stream.
+- Gravar duas vezes seguidas funciona (o erro "muxer is not
+  started" da v1.0 foi corrigido na v1.1).
+- Tocar de preset ou desconectar encerra a gravação sozinho e salva.
+- ⏸ Pausar congela a prévia e silencia o áudio sem matar a conexão
+  com o módulo; ▶ Retomar volta na hora.
+
+Qualidade (botões de preset)
+----------------------------
+- Dinâmico 30: padrão, começa por ele.
+- 640x480 · 30 FPS: estável.
+- 640x480 · 60 FPS: mais fluido, pesa mais no jogo e na rede.
+- Leve Q45: jogo pesado ou imagem falhando, usa esse.
+Quem trabalha pesado é o Xbox; o celular só recebe e codifica a
+gravação.
+
+Fechando (IMPORTANTE)
+---------------------
+1. No app: "Preparar p/ fechar".
+2. Espera "✅ Seguro descarregar o XEX agora".
+Atenção: o "Preparar p/ fechar" encerra o stream no módulo. Reabrir
+o app sozinho NÃO reconecta — pra voltar, reinicia o Xbox e carrega
+o módulo de novo pelo XBGuard (não há botão de descarregar no
+XBGuard). Não aperta esse botão só pra dar uma pausa — pra isso
+existe o ⏸ Pausar.
+
+Se não conectar
+---------------
+- IP errado: PC_IP do INI = IP que o app mostra NA HORA.
+- Redes diferentes: Xbox e celular no mesmo roteador. Desliga dados
+  móveis se o celular insistir em sair da rede; desliga "isolamento
+  de clientes/AP isolation" no roteador se houver.
+- .xex no slot de plugin do DashLaunch: tira, pode duplicar a carga.
+- Trocou de jogo e travou: esperado nessa versão — reinicia o Xbox
+  e carrega o módulo já dentro do jogo novo.
+- Imagem travando dentro do jogo: preset Leve Q45, Xbox no cabo,
+  perto do roteador.
+- Sem som: botão Áudio ligado + volume de mídia do celular.
+- Olha o log do app: "Escutando em 0.0.0.0:36000" = app pronto;
+  "Conexão aceita de ..." = o Xbox chegou no celular.
+
+Créditos
+--------
+Créditos do módulo Xbox360Stream/PERFORMER-AV: não achei o autor. Se for você, chama aí que eu coloco seu nome.
+O Xtream é um port não-oficial do viewer de PC pra Android, feito
+por fã. Requer Xbox 360 RGH na mesma rede. Versão de teste (v1.1).
