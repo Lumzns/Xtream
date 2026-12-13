@@ -99,7 +99,7 @@ release oficial e não instalam por cima dela sem desinstalar antes.
 Teste de protocolo sem console (simulador do XEX na JVM):
 
 ```bash
-javac -encoding UTF-8 -d /tmp/teste src/br/kaua/stream360/Protocol.java tests/HostReceiver.java
+javac -encoding UTF-8 -d /tmp/teste src/br/xtream/app/Protocol.java tests/HostReceiver.java
 java -cp /tmp/teste HostReceiver 36001 &
 python3 tests/simulador_xex.py 127.0.0.1 36001
 ```

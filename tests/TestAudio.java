@@ -1,4 +1,4 @@
-import br.kaua.stream360.Mp4Recorder;
+import br.xtream.app.Mp4Recorder;
 import java.lang.reflect.Method;
 public class TestAudio {
   public static void main(String[] a) throws Exception {

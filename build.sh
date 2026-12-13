@@ -39,7 +39,7 @@ echo "== zipalign + assinatura (chave debug local) =="
 if [ ! -f debug.keystore ]; then
   keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
     -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=360Stream Debug,O=Kaua,C=BR" >/dev/null 2>&1
+    -dname "CN=Xtream Debug,O=Xtream,C=BR" >/dev/null 2>&1
 fi
 "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android \
   --key-pass pass:android --out "$OUT" "$WORK/aligned.apk"

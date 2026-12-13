@@ -1,4 +1,4 @@
-import br.kaua.stream360.Protocol;
+import br.xtream.app.Protocol;
 
 import java.io.InputStream;
 import java.io.OutputStream;
