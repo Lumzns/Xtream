@@ -8,21 +8,22 @@ cd "$(dirname "$0")"
 SDK="${ANDROID_SDK_ROOT:-$HOME/android-sdk}"
 BT="$SDK/build-tools/34.0.0"
 ANDROID_JAR="$SDK/platforms/android-34/android.jar"
-OUT="${1:-$HOME/workspace/your_files/Xtream-v1.1-publico.apk}"
+OUT="${1:-$HOME/workspace/your_files/Xtream-v1.1.1-publico.apk}"
 WORK=build
 rm -rf "$WORK"
-mkdir -p "$WORK/classes" "$WORK/dex" "$(dirname "$OUT")"
+mkdir -p "$WORK/classes" "$WORK/dex" "$WORK/gen" "$(dirname "$OUT")"
 
 echo "== aapt2 compile (res) + link (manifest) =="
 mkdir -p "$WORK/res"
 "$BT/aapt2" compile --dir res -o "$WORK/res.zip"
 "$BT/aapt2" link -o "$WORK/unsigned.apk" -I "$ANDROID_JAR" \
   --manifest AndroidManifest.xml \
+  --java "$WORK/gen" \
   --min-sdk-version 21 --target-sdk-version 34 \
   "$WORK/res.zip"
 
 echo "== javac =="
-find src -name '*.java' > "$WORK/sources.txt"
+{ find src -name '*.java'; find "$WORK/gen" -name '*.java'; } > "$WORK/sources.txt"
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" \
   -d "$WORK/classes" @"$WORK/sources.txt" 2>&1 | grep -v "bootstrap class path" || true
 

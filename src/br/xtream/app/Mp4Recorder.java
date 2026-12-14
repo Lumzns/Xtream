@@ -115,7 +115,9 @@ public final class Mp4Recorder {
         height = Math.max(16, h & ~1);
         fps = fpsHint > 45 ? 60 : 30;
         listener = l;
-        appContext = context.getApplicationContext();
+        // Contexto ja localizado pelo chamador (idioma da UI); guardar
+        // como veio para as mensagens de erro sairem no mesmo idioma.
+        appContext = context;
         // Reseta TODO o estado da gravacao anterior. Sem isso, a segunda
         // gravacao reutilizava muxerStarted/tracks antigos e o MediaMuxer
         // novo (nunca iniciado) lancava "Can't write, muxer is not started".
@@ -216,7 +218,7 @@ public final class Mp4Recorder {
             if (muxerStarted) {
                 muxer.stop();
             } else {
-                error = "Nenhum frame foi gravado (o Xbox estava transmitindo?)";
+                error = appContext.getString(R.string.rec_no_frames);
             }
         } catch (Exception ex) {
             error = ex.getMessage() != null ? ex.getMessage() : ex.toString();
@@ -243,15 +245,15 @@ public final class Mp4Recorder {
             values.put(MediaStore.Video.Media.IS_PENDING, 1);
             ContentResolver resolver = appContext.getContentResolver();
             mediaUri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values);
-            if (mediaUri == null) throw new IOException("Nao foi possivel criar o arquivo na galeria");
+            if (mediaUri == null) throw new IOException(appContext.getString(R.string.rec_gallery_create_failed));
             pfd = resolver.openFileDescriptor(mediaUri, "rw");
-            if (pfd == null) throw new IOException("Nao foi possivel abrir o arquivo de gravacao");
+            if (pfd == null) throw new IOException(appContext.getString(R.string.rec_open_failed));
             muxer = new MediaMuxer(pfd.getFileDescriptor(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
         } else {
             File movies = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES);
             File dir = new File(movies, "360Stream");
             if (!dir.exists() && !dir.mkdirs()) {
-                throw new IOException("Nao foi possivel criar a pasta Movies/360Stream");
+                throw new IOException(appContext.getString(R.string.rec_folder_create_failed));
             }
             outFile = new File(dir, displayName);
             muxer = new MediaMuxer(outFile.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Português (pt-BR e demais variantes de português). -->
+<resources>
+    <string name="app_name">Xtream</string>
+    <string name="version_badge">"  v1.1.1  "</string>
+
+    <string name="language_title">Idioma</string>
+    <string name="language_auto">Automático (idioma do celular)</string>
+    <string name="language_auto_short">Auto</string>
+    <string name="language_changed">Idioma: %1$s</string>
+
+    <string name="log_welcome">Xtream v1.1.1 (versão pública).</string>
+    <string name="log_put_ip">Coloque o IP acima no PERFORMER-AV.ini (PC_IP) e carregue o Xbox360Stream.xex.</string>
+    <string name="phone_ip_placeholder">IP do celular: …</string>
+    <string name="phone_ip">IP do celular: %1$s  (PC_IP do .ini)</string>
+    <string name="no_network">Sem Wi-Fi/rede</string>
+
+    <string name="status_waiting">● Aguardando o Xbox…</string>
+    <string name="status_connected">Xbox conectado (%1$s)</string>
+    <string name="status_closing">Fechando o stream no Xbox… NÃO descarregue ainda</string>
+    <string name="status_safe_unload">✅ Seguro descarregar o XEX agora</string>
+    <string name="status_port_error">Erro na porta %1$d: %2$s</string>
+    <string name="no_signal">Sem sinal</string>
+
+    <string name="audio_on">Áudio: ligado</string>
+    <string name="audio_off">Áudio: desligado</string>
+    <string name="pause">⏸ Pausar</string>
+    <string name="resume">▶ Retomar</string>
+    <string name="prepare_close">Preparar p/ fechar</string>
+    <string name="record">● GRAVAR</string>
+    <string name="stop_recording">■ PARAR GRAVAÇÃO</string>
+    <string name="finishing">Finalizando…</string>
+
+    <string name="preset_dynamic">Dinâmico 30</string>
+    <string name="preset_640_30">640x480 · 30 FPS</string>
+    <string name="preset_640_60">640x480 · 60 FPS</string>
+    <string name="preset_light">Leve Q45</string>
+
+    <string name="paused_log">Pausado (conexão com o Xbox continua viva).</string>
+    <string name="resumed_log">Retomado.</string>
+    <string name="stat_drops">" · perdas: %1$d"</string>
+    <string name="stat_paused">" · ⏸ pausado"</string>
+    <string name="stat_dropped_frames">" (%1$d frames pulados)"</string>
+
+    <string name="recording_stopped_preset">Gravação encerrada porque o preset mudou.</string>
+    <string name="preset_log">Preset: %1$s</string>
+    <string name="preset_when_connected">" (vale quando o Xbox conectar)"</string>
+    <string name="audio_on_log">Áudio ligado.</string>
+    <string name="audio_off_log">Áudio desligado.</string>
+
+    <string name="xbox_not_connected">O Xbox não está conectado.</string>
+    <string name="close_request_log">Pedido de fechamento enviado. Espere o aviso de segurança.</string>
+    <string name="connect_first">Conecte o Xbox primeiro (carregue o Xbox360Stream.xex).</string>
+    <string name="allow_storage">Permita o acesso ao armazenamento e aperte GRAVAR de novo.</string>
+    <string name="video_saved_log">Vídeo salvo: Movies/360Stream/%1$s</string>
+    <string name="video_saved_toast">Vídeo salvo em Movies/360Stream/%1$s</string>
+    <string name="recording_error">Erro na gravação: %1$s</string>
+    <string name="recording_mp4_log">Gravando em MP4 (H.264 + AAC)…</string>
+    <string name="recording_start_failed">Não foi possível iniciar a gravação.</string>
+    <string name="send_command_failed">Falha ao enviar comando: %1$s</string>
+
+    <string name="listening_log">Escutando em 0.0.0.0:%1$d, aguardando Xbox…</string>
+    <string name="connection_accepted">Conexão aceita de %1$s.</string>
+    <string name="unexpected_connection_error">Erro inesperado na conexão: %1$s</string>
+    <string name="server_error_log">Erro no servidor: %1$s — tentando reabrir em 2s…</string>
+    <string name="xbox_connected_log">Xbox conectado de %1$s.</string>
+    <string name="unknown_codec">Codec desconhecido: %1$d</string>
+    <string name="disconnected_log">Desconectado: %1$s</string>
+    <string name="recording_stopped_disconnect">Gravação encerrada porque o Xbox desconectou.</string>
+    <string name="waiting_new_connection">Aguardando nova conexão na porta %1$d…</string>
+    <string name="xbox_message_log">Xbox: %1$s</string>
+    <string name="safe_unload_toast">Seguro descarregar o XEX agora.</string>
+    <string name="xbox_audio_connected_log">Áudio do Xbox conectado.</string>
+    <string name="av_stream_connected_log">Stream de áudio/vídeo conectado.</string>
+    <string name="invalid_audio_packet">Pacote de áudio inválido ignorado (%1$d Hz/%2$d bits).</string>
+    <string name="live_audio_unavailable">Áudio em tempo real indisponível: %1$s</string>
+
+    <string name="err_header_short">Cabeçalho curto demais</string>
+    <string name="err_invalid_magic">Magic inválido: %1$s</string>
+    <string name="err_invalid_payload">Payload inválido: %1$s</string>
+    <string name="err_xbox_disconnected">Xbox desconectou</string>
+
+    <string name="rec_no_frames">Nenhum frame foi gravado (o Xbox estava transmitindo?)</string>
+    <string name="rec_gallery_create_failed">Não foi possível criar o arquivo na galeria</string>
+    <string name="rec_open_failed">Não foi possível abrir o arquivo de gravação</string>
+    <string name="rec_folder_create_failed">Não foi possível criar a pasta Movies/360Stream</string>
+</resources>

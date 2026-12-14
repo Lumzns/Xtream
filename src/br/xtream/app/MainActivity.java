@@ -2,7 +2,12 @@ package br.xtream.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -47,8 +52,9 @@ import java.util.concurrent.ArrayBlockingQueue;
 
 /**
  * 360Stream no celular: receptor do Xbox360Stream.xex (porta TCP 36000),
- * portado do viewer de PC (PERFORMER-AV v38). Interface em pt-BR,
- * botoes grandes embaixo.
+ * portado do viewer de PC (PERFORMER-AV v38). Interface traduzida
+ * (ingles padrao, portugues e espanhol; ver res/values*), botoes
+ * grandes embaixo.
  */
 public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -63,7 +69,19 @@ public class MainActivity extends Activity {
     private Button audioButton;
     private Button unloadButton;
     private Button pauseButton;
+    private Button languageButton;
     private final Button[] presetButtons = new Button[4];
+    private Bitmap lastBitmap;
+    private boolean recFinishing = false;
+    // Estado do status para redesenhar no idioma novo sem perder a tela.
+    private static final int ST_WAITING = 0;
+    private static final int ST_CONNECTED = 1;
+    private static final int ST_CLOSING = 2;
+    private static final int ST_SAFE = 3;
+    private static final int ST_ERROR = 4;
+    private volatile int statusKind = ST_WAITING;
+    private volatile String statusArg = "";
+    private volatile int statusColor = Color.rgb(255, 193, 7);
 
     private volatile boolean running = false;
     private volatile Socket client;
@@ -102,14 +120,112 @@ public class MainActivity extends Activity {
     private PowerManager.WakeLock wakeLock;
     private final List<String> logLines = new ArrayList<String>();
 
+    // ------------------------------------------------------------- Idioma
+    // Padrao: idioma do celular (pt -> portugues, es -> espanhol, resto
+    // ingles). O botao no cabecalho permite fixar um idioma; a escolha
+    // fica salva e vale na proxima abertura.
+
+    private Resources locRes;
+
+    private String languagePref() {
+        return getSharedPreferences("xtream", MODE_PRIVATE)
+                .getString("language", "auto");
+    }
+
+    private Context localizedContext() {
+        String lang = languagePref();
+        if ("auto".equals(lang)) return this;
+        Locale locale = "pt".equals(lang) ? new Locale("pt", "BR") : new Locale(lang);
+        Configuration config = new Configuration(getResources().getConfiguration());
+        config.setLocale(locale);
+        return createConfigurationContext(config);
+    }
+
+    private Resources loc() {
+        if (locRes == null) locRes = localizedContext().getResources();
+        return locRes;
+    }
+
+    private String s(int id, Object... args) {
+        return loc().getString(id, args);
+    }
+
+    private String presetLabel(int idx) {
+        int[] ids = {R.string.preset_dynamic, R.string.preset_640_30,
+                R.string.preset_640_60, R.string.preset_light};
+        return s(ids[idx]);
+    }
+
+    private String languageShort() {
+        String lang = languagePref();
+        if ("pt".equals(lang)) return "PT";
+        if ("en".equals(lang)) return "EN";
+        if ("es".equals(lang)) return "ES";
+        return s(R.string.language_auto_short);
+    }
+
+    private void showLanguageDialog() {
+        final String[] values = {"auto", "en", "pt", "es"};
+        String[] options = {s(R.string.language_auto), "English",
+                "Portugu\u00eas", "Espa\u00f1ol"};
+        int checked = 0;
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(languagePref())) checked = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(s(R.string.language_title))
+                .setSingleChoiceItems(options, checked,
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                dialog.dismiss();
+                                SharedPreferences.Editor ed =
+                                        getSharedPreferences("xtream", MODE_PRIVATE).edit();
+                                ed.putString("language", values[which]);
+                                ed.apply();
+                                locRes = null;
+                                rebuildUi();
+                                log(s(R.string.language_changed, languageShort()));
+                            }
+                        })
+                .show();
+    }
+
+    /** Reconstroi a tela no idioma novo, mantendo conexao e estado. */
+    private void rebuildUi() {
+        buildUi();
+        refreshIp();
+        renderStatus();
+        synchronized (logLines) {
+            StringBuilder sb = new StringBuilder();
+            for (String line : logLines) sb.append(line).append('\n');
+            logView.setText(sb.toString());
+        }
+        if (lastBitmap != null) preview.setImageBitmap(lastBitmap);
+    }
+
+    /** Traduz as mensagens tecnicas do Protocol (sem acento, p/ testes). */
+    private String translateError(String message) {
+        if (message == null) return "";
+        if (message.equals("Cabecalho curto demais")) return s(R.string.err_header_short);
+        if (message.equals("Xbox desconectou")) return s(R.string.err_xbox_disconnected);
+        if (message.startsWith("Magic invalido: ")) {
+            return s(R.string.err_invalid_magic, message.substring(16));
+        }
+        if (message.startsWith("Payload invalido: ")) {
+            return s(R.string.err_invalid_payload, message.substring(18));
+        }
+        return message;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         buildUi();
         refreshIp();
-        log("Xtream v1.1 (versão pública).");
-        log("Coloque o IP acima no PERFORMER-AV.ini (PC_IP) e carregue o Xbox360Stream.xex.");
+        log(s(R.string.log_welcome));
+        log(s(R.string.log_put_ip));
         running = true;
         new Thread(new Runnable() {
             @Override public void run() { serverLoop(); }
@@ -210,7 +326,7 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = label("Xtream", 26, C_TEXT, true);
         header.addView(title);
-        TextView badge = label("  v1.1  ", 12, Color.WHITE, true);
+        TextView badge = label(s(R.string.version_badge), 12, Color.WHITE, true);
         badge.setBackground(rounded(C_GREEN_DARK, 10, 0));
         badge.setPadding(dp(6), dp(2), dp(6), dp(2));
         LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
@@ -218,13 +334,25 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         badgeLp.setMargins(dp(10), 0, 0, 0);
         header.addView(badge, badgeLp);
+        View spacer = new View(this);
+        header.addView(spacer, new LinearLayout.LayoutParams(0, dp(1), 1f));
+        languageButton = bigButton("\uD83C\uDF10 " + languageShort(), C_CHIP);
+        languageButton.setTextSize(13);
+        LinearLayout.LayoutParams langLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(38));
+        langLp.setMargins(dp(4), dp(2), dp(2), dp(2));
+        languageButton.setLayoutParams(langLp);
+        languageButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showLanguageDialog(); }
+        });
+        header.addView(languageButton);
         content.addView(header);
 
-        ipView = label("IP do celular: ...", 14, C_MUTED, false);
+        ipView = label(s(R.string.phone_ip_placeholder), 14, C_MUTED, false);
         ipView.setPadding(0, dp(2), 0, 0);
         content.addView(ipView);
 
-        statusView = label("● Aguardando o Xbox...", 15, C_AMBER, true);
+        statusView = label(s(R.string.status_waiting), 15, C_AMBER, true);
         statusView.setBackground(rounded(C_CARD, 12, C_STROKE));
         statusView.setPadding(dp(12), dp(5), dp(12), dp(5));
         LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
@@ -248,7 +376,7 @@ public class MainActivity extends Activity {
         previewCard.addView(preview);
         content.addView(previewCard);
 
-        statsView = label("Sem sinal", 13, C_MUTED, false);
+        statsView = label(s(R.string.no_signal), 13, C_MUTED, false);
         statsView.setGravity(Gravity.CENTER);
         statsView.setPadding(0, dp(6), 0, dp(2));
         content.addView(statsView);
@@ -259,7 +387,7 @@ public class MainActivity extends Activity {
             line.setOrientation(LinearLayout.HORIZONTAL);
             for (int col = 0; col < 2; col++) {
                 final int idx = row * 2 + col;
-                Button b = bigButton(Protocol.PRESET_LABELS[idx], C_CHIP);
+                Button b = bigButton(presetLabel(idx), C_CHIP);
                 b.setTextSize(14);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(38), 1f);
                 lp.setMargins(dp(4), dp(3), dp(4), dp(3));
@@ -287,24 +415,25 @@ public class MainActivity extends Activity {
         // Botoes secundarios.
         LinearLayout line2 = new LinearLayout(this);
         line2.setOrientation(LinearLayout.HORIZONTAL);
-        audioButton = bigButton("Áudio: ligado", C_CHIP);
+        audioButton = bigButton(s(audioEnabled ? R.string.audio_on : R.string.audio_off), C_CHIP);
         audioButton.setLayoutParams(halfParams());
         audioButton.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { toggleAudio(); }
         });
         line2.addView(audioButton);
 
-        pauseButton = bigButton("⏸ Pausar", C_CHIP);
+        pauseButton = bigButton(s(paused ? R.string.resume : R.string.pause), C_CHIP);
         pauseButton.setLayoutParams(halfParams());
         pauseButton.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { togglePause(); }
         });
+        if (paused) setButtonColor(pauseButton, C_GREEN_DARK);
         line2.addView(pauseButton);
         root.addView(line2);
 
         LinearLayout line3 = new LinearLayout(this);
         line3.setOrientation(LinearLayout.HORIZONTAL);
-        unloadButton = bigButton("Preparar p/ fechar", Color.rgb(122, 90, 32));
+        unloadButton = bigButton(s(R.string.prepare_close), Color.rgb(122, 90, 32));
         LinearLayout.LayoutParams unloadLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(44));
         unloadLp.setMargins(dp(4), dp(4), dp(4), dp(4));
@@ -317,12 +446,14 @@ public class MainActivity extends Activity {
         root.addView(line3);
 
         // Botao grande embaixo.
-        recButton = bigButton("● GRAVAR", C_RED);
+        recButton = bigButton(s(recorder.isRecording() ? R.string.stop_recording
+                : recFinishing ? R.string.finishing : R.string.record), C_RED);
         LinearLayout.LayoutParams recLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(58));
         recLp.setMargins(dp(4), dp(4), dp(4), dp(2));
         recButton.setLayoutParams(recLp);
         recButton.setTextSize(22);
+        recButton.setEnabled(!recFinishing);
         recButton.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { toggleRecord(); }
         });
@@ -339,12 +470,10 @@ public class MainActivity extends Activity {
 
     private void togglePause() {
         paused = !paused;
-        pauseButton.setText(paused ? "▶ Retomar" : "⏸ Pausar");
+        pauseButton.setText(s(paused ? R.string.resume : R.string.pause));
         setButtonColor(pauseButton, paused ? C_GREEN_DARK : C_CHIP);
         if (paused) audioQueue.clear();
-        log(paused
-                ? "Pausado (conexão com o Xbox continua viva)."
-                : "Retomado.");
+        log(s(paused ? R.string.paused_log : R.string.resumed_log));
     }
 
 
@@ -359,14 +488,46 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void setStatus(final String text, final int color) {
+    private void setStatus(int kind, String arg, int color) {
+        statusKind = kind;
+        statusArg = arg != null ? arg : "";
+        statusColor = color;
         ui.post(new Runnable() {
-            @Override public void run() {
-                statusView.setText(text.startsWith("●") || text.startsWith("✅")
-                        ? text : "● " + text);
-                statusView.setTextColor(color);
-            }
+            @Override public void run() { renderStatus(); }
         });
+    }
+
+    private void renderStatus() {
+        if (statusView == null) return;
+        String text;
+        switch (statusKind) {
+            case ST_CONNECTED:
+                text = "\u25cf " + s(R.string.status_connected, statusArg);
+                break;
+            case ST_CLOSING:
+                text = "\u25cf " + s(R.string.status_closing);
+                break;
+            case ST_SAFE:
+                text = s(R.string.status_safe_unload);
+                break;
+            case ST_ERROR: {
+                String[] parts = statusArg.split("\\|", 2);
+                int port = Protocol.PORT;
+                String msg = statusArg;
+                if (parts.length == 2) {
+                    try { port = Integer.parseInt(parts[0]); } catch (NumberFormatException ignored) {}
+                    msg = parts[1];
+                }
+                text = "\u25cf " + s(R.string.status_port_error, port, msg);
+                break;
+            }
+            case ST_WAITING:
+            default:
+                text = s(R.string.status_waiting);
+                break;
+        }
+        statusView.setText(text);
+        statusView.setTextColor(statusColor);
     }
 
     private void log(final String message) {
@@ -403,16 +564,16 @@ public class MainActivity extends Activity {
                 sb.append(statResolution)
                         .append(" · ").append(String.format(Locale.US, "%.0f FPS", statFps))
                         .append(" · ").append(String.format(Locale.US, "%.1f Mbps", statMbps));
-                if (statDrops > 0) sb.append(" · perdas: ").append(statDrops);
+                if (statDrops > 0) sb.append(s(R.string.stat_drops, statDrops));
             } else {
-                sb.append("Sem sinal");
+                sb.append(s(R.string.no_signal));
             }
-            if (paused) sb.append(" · ⏸ pausado");
+            if (paused) sb.append(s(R.string.stat_paused));
             if (recorder.isRecording()) {
                 long s = recorder.elapsedMs() / 1000;
                 sb.append(" · ● REC ").append(String.format(Locale.US, "%d:%02d", s / 60, s % 60));
                 long dropped = recorder.droppedVideoFrames();
-                if (dropped > 0) sb.append(" (").append(dropped).append(" frames pulados)");
+                if (dropped > 0) sb.append(s(R.string.stat_dropped_frames, dropped));
             }
             statsView.setText(sb.toString());
             ui.postDelayed(this, 500);
@@ -424,8 +585,8 @@ public class MainActivity extends Activity {
         ui.post(new Runnable() {
             @Override public void run() {
                 ipView.setText(ip != null
-                        ? "IP do celular: " + ip + "  (PC_IP do .ini)"
-                        : "Sem Wi-Fi/rede");
+                        ? s(R.string.phone_ip, ip)
+                        : s(R.string.no_network));
             }
         });
     }
@@ -476,60 +637,62 @@ public class MainActivity extends Activity {
         markPreset();
         if (recorder.isRecording()) {
             recorder.stop();
-            log("Gravação encerrada porque o preset mudou.");
+            log(s(R.string.recording_stopped_preset));
         }
         send(Protocol.presetPayload(idx));
-        log("Preset: " + Protocol.PRESET_LABELS[idx]
-                + (connected ? "" : " (vale quando o Xbox conectar)"));
+        log(s(R.string.preset_log, presetLabel(idx))
+                + (connected ? "" : s(R.string.preset_when_connected)));
     }
 
     private void toggleAudio() {
         audioEnabled = !audioEnabled;
-        audioButton.setText(audioEnabled ? "Áudio: ligado" : "Áudio: desligado");
+        audioButton.setText(s(audioEnabled ? R.string.audio_on : R.string.audio_off));
         if (!audioEnabled) audioQueue.clear();
         send(new byte[]{(byte) (audioEnabled ? 'J' : 'K')});
-        log(audioEnabled ? "Áudio ligado." : "Áudio desligado.");
+        log(s(audioEnabled ? R.string.audio_on_log : R.string.audio_off_log));
     }
 
     private void prepareUnload() {
         if (!connected) {
-            toast("O Xbox não está conectado.");
+            toast(s(R.string.xbox_not_connected));
             return;
         }
         safeToUnload = false;
         send(new byte[]{'X'});
-        setStatus("Fechando o stream no Xbox... NÃO descarregue ainda", Color.rgb(255, 193, 7));
-        log("Pedido de fechamento enviado. Espere o aviso de segurança.");
+        setStatus(ST_CLOSING, "", Color.rgb(255, 193, 7));
+        log(s(R.string.close_request_log));
     }
 
     private void toggleRecord() {
         if (recorder.isRecording()) {
             recorder.stop();
-            recButton.setText("Finalizando...");
+            recFinishing = true;
+            recButton.setText(s(R.string.finishing));
             recButton.setEnabled(false);
             return;
         }
         if (!connected) {
-            toast("Conecte o Xbox primeiro (carregue o Xbox360Stream.xex).");
+            toast(s(R.string.connect_first));
             return;
         }
         if (Build.VERSION.SDK_INT < 29
                 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 7);
-            toast("Permita o acesso ao armazenamento e aperte GRAVAR de novo.");
+            toast(s(R.string.allow_storage));
             return;
         }
         recStartNs = System.nanoTime();
-        boolean ok = recorder.start(this, lastWidth, lastHeight,
+        boolean ok = recorder.start(localizedContext(), lastWidth, lastHeight,
                 presetIndex == 2 ? 60 : 30, new Mp4Recorder.Listener() {
                     @Override public void onFinished(final String name) {
                         ui.post(new Runnable() {
                             @Override public void run() {
-                                recButton.setText("● GRAVAR");
+                                recFinishing = false;
+                                recButton.setText(s(R.string.record));
                                 recButton.setEnabled(true);
-                                log("Vídeo salvo: Movies/360Stream/" + name);
-                                toast("Vídeo salvo em Movies/360Stream/" + name);
+                                log(s(R.string.video_saved_log, name));
+                                toast(s(R.string.video_saved_toast, name));
                             }
                         });
                     }
@@ -537,19 +700,20 @@ public class MainActivity extends Activity {
                     @Override public void onError(final String message) {
                         ui.post(new Runnable() {
                             @Override public void run() {
-                                recButton.setText("● GRAVAR");
+                                recFinishing = false;
+                                recButton.setText(s(R.string.record));
                                 recButton.setEnabled(true);
-                                log("Erro na gravação: " + message);
-                                toast("Erro na gravação: " + message);
+                                log(s(R.string.recording_error, message));
+                                toast(s(R.string.recording_error, message));
                             }
                         });
                     }
                 });
         if (ok) {
-            recButton.setText("■ PARAR GRAVAÇÃO");
-            log("Gravando em MP4 (H.264 + AAC)...");
+            recButton.setText(s(R.string.stop_recording));
+            log(s(R.string.recording_mp4_log));
         } else {
-            toast("Não foi possível iniciar a gravação.");
+            toast(s(R.string.recording_start_failed));
         }
     }
 
@@ -566,7 +730,7 @@ public class MainActivity extends Activity {
                 out.write(payload);
                 out.flush();
             } catch (IOException e) {
-                log("Falha ao enviar comando: " + e.getMessage());
+                log(s(R.string.send_command_failed, e.getMessage()));
             }
         }
     }
@@ -581,26 +745,25 @@ public class MainActivity extends Activity {
                 server.setReuseAddress(true);
                 server.bind(new InetSocketAddress("0.0.0.0", Protocol.PORT), 5);
                 serverSocket = server;
-                log("Escutando em 0.0.0.0:" + Protocol.PORT + ", aguardando Xbox...");
+                log(s(R.string.listening_log, Protocol.PORT));
                 while (running) {
                     Socket socket = server.accept();
                     String from = socket.getInetAddress() != null
                             ? socket.getInetAddress().getHostAddress() : "?";
-                    log("Conexão aceita de " + from + ".");
+                    log(s(R.string.connection_accepted, from));
                     socket.setTcpNoDelay(true);
                     socket.setReceiveBufferSize(4 * 1024 * 1024);
                     try {
                         handleClient(socket);
                     } catch (RuntimeException e) {
-                        log("Erro inesperado na conexão: " + e);
+                        log(s(R.string.unexpected_connection_error, String.valueOf(e)));
                         try { socket.close(); } catch (IOException ignored) {}
                     }
                 }
             } catch (IOException e) {
                 if (running) {
-                    setStatus("Erro na porta " + Protocol.PORT + ": " + e.getMessage(), Color.RED);
-                    log("Erro no servidor: " + e.getMessage()
-                            + " — tentando reabrir em 2s...");
+                    setStatus(ST_ERROR, Protocol.PORT + "|" + e.getMessage(), Color.RED);
+                    log(s(R.string.server_error_log, e.getMessage()));
                 }
             } finally {
                 if (serverSocket == server) serverSocket = null;
@@ -622,8 +785,8 @@ public class MainActivity extends Activity {
         String from = socket.getInetAddress() != null
                 ? socket.getInetAddress().getHostAddress() : "?";
         lastFrameMs = System.currentTimeMillis();
-        setStatus("Xbox conectado (" + from + ")", Color.rgb(80, 220, 120));
-        log("Xbox conectado de " + from + ".");
+        setStatus(ST_CONNECTED, from, Color.rgb(80, 220, 120));
+        log(s(R.string.xbox_connected_log, from));
         try {
             OutputStream out = socket.getOutputStream();
             synchronized (sendLock) {
@@ -648,7 +811,7 @@ public class MainActivity extends Activity {
                     continue;
                 }
                 if (h.codec != Protocol.CODEC_JPEG && h.codec != Protocol.CODEC_I420) {
-                    throw new IOException("Codec desconhecido: " + h.codec);
+                    throw new IOException(s(R.string.unknown_codec, h.codec));
                 }
                 if (lastFrameNo >= 0 && h.frameNo > lastFrameNo + 1) {
                     statDrops += h.frameNo - lastFrameNo - 1;
@@ -663,20 +826,20 @@ public class MainActivity extends Activity {
             }
         } catch (IOException e) {
             if (!safeToUnload) {
-                log("Desconectado: " + e.getMessage());
+                log(s(R.string.disconnected_log, translateError(e.getMessage())));
             }
         } finally {
             connected = false;
             closeClient();
             if (recorder.isRecording()) {
                 recorder.stop();
-                log("Gravação encerrada porque o Xbox desconectou.");
+                log(s(R.string.recording_stopped_disconnect));
             }
             if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
             if (!safeToUnload) {
-                setStatus("Aguardando o Xbox...", Color.rgb(255, 193, 7));
+                setStatus(ST_WAITING, "", Color.rgb(255, 193, 7));
             }
-            log("Aguardando nova conexão na porta " + Protocol.PORT + "...");
+            log(s(R.string.waiting_new_connection, Protocol.PORT));
         }
     }
 
@@ -702,18 +865,17 @@ public class MainActivity extends Activity {
     }
 
     private void onStatus(String message) {
-        log("Xbox: " + message);
+        log(s(R.string.xbox_message_log, message));
         if ("SAFE_TO_UNLOAD".equals(message)) {
             safeToUnload = true;
-            setStatus("✅ Seguro descarregar o XEX agora", Color.rgb(80, 220, 120));
-            toast("Seguro descarregar o XEX agora.");
+            setStatus(ST_SAFE, "", Color.rgb(80, 220, 120));
+            toast(s(R.string.safe_unload_toast));
         } else if ("STOPPING_AUDIO".equals(message) || "STOPPING_WORKERS".equals(message)) {
-            setStatus("Fechando o stream no Xbox... NÃO descarregue ainda",
-                    Color.rgb(255, 193, 7));
+            setStatus(ST_CLOSING, "", Color.rgb(255, 193, 7));
         } else if ("AUDIO_HOOK_INSTALLED".equals(message)) {
-            log("Áudio do Xbox conectado.");
+            log(s(R.string.xbox_audio_connected_log));
         } else if ("AV_STREAM_V38_CONNECTED".equals(message)) {
-            log("Stream de áudio/vídeo conectado.");
+            log(s(R.string.av_stream_connected_log));
         }
     }
 
@@ -728,6 +890,7 @@ public class MainActivity extends Activity {
             bitmap = decodeI420(h.width, h.height, payload);
         }
         if (bitmap == null) return;
+        lastBitmap = bitmap;
         if (recorder.isRecording()) {
             recorder.offerVideo(bitmap, recPtsUs());
         }
@@ -776,7 +939,7 @@ public class MainActivity extends Activity {
         int bits = h.height;
         long driver = h.captureUs;
         if (!Protocol.isValidAudio(sampleRate, bits, payload.length)) {
-            log("Pacote de áudio inválido ignorado (" + sampleRate + " Hz/" + bits + " bits).");
+            log(s(R.string.invalid_audio_packet, sampleRate, bits));
             return;
         }
         int[] rmsPeak = Protocol.pcmRmsPeak(payload, bits);
@@ -850,7 +1013,7 @@ public class MainActivity extends Activity {
                     Math.max(minBuf, 16384), AudioTrack.MODE_STREAM);
             audioTrack.play();
         } catch (Exception e) {
-            log("Áudio ao vivo indisponível: " + e.getMessage());
+            log(s(R.string.live_audio_unavailable, e.getMessage()));
         }
     }
 }
