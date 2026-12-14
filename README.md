@@ -36,9 +36,12 @@ gravação MP4 funcionando — inclusive duas gravações seguidas.
 6. No **XBGuard**, abra o *module loader* e carregue o
    `Xbox360Stream.xex` **já dentro do jogo**.
 
-   > ⚠️ O `.xex` é um **módulo** (load module), não um jogo. Clicar nele
-   > no Aurora/XeXMenu não faz nada. Se ele estiver em um slot de plugin
-   > do DashLaunch, remova de lá antes (senão pode carregar duas vezes).
+   > ⚠️ O `.xex` é um **módulo** (load module), não um jogo e **não
+   > funciona como plugin do DashLaunch** — colocar ele num slot de
+   > plugin foi testado e **não conecta**. O único caminho que
+   > funciona é carregar pelo *module loader* do **XBGuard**, já
+   > dentro do jogo, com o app do celular aguardando. Clicar nele no
+   > Aurora/XeXMenu também não faz nada.
 
 7. Em poucos segundos o app mostra "Xbox conectado", com imagem e som.
    Aperte **● GRAVAR** para salvar o MP4 em `Movies/360Stream`.
@@ -78,7 +81,8 @@ não mata a conexão.
   (o IP do celular pode mudar ao reconectar no Wi-Fi).
 - Xbox e celular no mesmo roteador; desligue dados móveis e
   "isolamento de clientes/AP isolation" se houver.
-- Tire o `.xex` de slots de plugin do DashLaunch.
+- Não use o `.xex` como plugin do DashLaunch — assim ele não conecta.
+  Carregue pelo *module loader* do XBGuard, dentro do jogo.
 - Olhe o log do app: `Escutando em 0.0.0.0:36000` = app pronto;
   `Conexão aceita de ...` = o Xbox chegou no celular.
 
