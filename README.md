@@ -11,7 +11,7 @@ grava em MP4 (H.264 + AAC) com um toque.
 Testado em um Xbox 360 RGH de verdade: 640×480 a ~24 FPS com áudio,
 gravação MP4 funcionando — inclusive duas gravações seguidas.
 
-> Esta é a versão pública **v1.1**: só assistir e gravar. Não tem live.
+> Esta é a versão pública **v1.1**
 
 ## Requisitos
 
