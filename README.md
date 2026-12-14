@@ -110,7 +110,7 @@ python3 tests/simulador_xex.py 127.0.0.1 36001
 
 ## Créditos
 
-Créditos do módulo Xbox360Stream/PERFORMER-AV: não achei o autor. Se for você, chama aí que eu coloco seu nome.
+Créditos do módulo Xbox360Stream/PERFORMER-AV: não achei o autor.
 
 O Xtream é um port não-oficial, feito por fã, do viewer de PC para
 Android. Requer Xbox 360 RGH na mesma rede. Versão de teste (v1.1).
