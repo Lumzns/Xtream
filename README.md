@@ -27,7 +27,7 @@ gravação MP4 funcionando — inclusive duas gravações seguidas.
 1. Instale o APK da [release](../../releases) (o Android vai avisar sobre
    "fonte desconhecida" — é normal para APK fora da Play Store).
 2. Abra o **Xtream** e veja o **IP do celular** no topo do app.
-3. Edite o `PERFORMER-AV.ini` no pendrive: `PC_IP` = esse IP.
+3. Edite o `PERFORMER-AV.ini` no pendrive: `PC_IP` = IP do seu celular.
 4. Coloque `Xbox360Stream.xex` e `PERFORMER-AV.ini` soltos na **raiz do
    pendrive** e plugue no Xbox.
 5. Abra o jogo que você quer gravar e deixe o app aberto em
