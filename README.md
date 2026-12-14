@@ -1,6 +1,6 @@
 # Xtream
 
-**English** | [Português](README.pt-BR.md)
+**English** | [Português](README.pt-BR.md) | [Español](README.es.md)
 
 **Watch and record your RGH Xbox 360 screen straight on your Android phone — no capture card, no PC.**
 

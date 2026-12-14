@@ -1,6 +1,6 @@
 # Xtream
 
-[English](README.md) | **Português**
+[English](README.md) | **Português** | [Español](README.es.md)
 
 **Assista e grave a tela do seu Xbox 360 RGH direto no celular Android — sem placa de captura e sem PC.**
 
