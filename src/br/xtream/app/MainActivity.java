@@ -3,8 +3,11 @@ package br.xtream.app;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -17,6 +20,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
+import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -70,7 +74,10 @@ public class MainActivity extends Activity {
     private Button unloadButton;
     private Button pauseButton;
     private Button languageButton;
-    private final Button[] presetButtons = new Button[4];
+    private Button updateButton;
+    private boolean updateDialogShowing = false;
+    private final Button[] presetButtons = new Button[8];
+    private volatile String currentIp;
     private Bitmap lastBitmap;
     private boolean recFinishing = false;
     // Estado do status para redesenhar no idioma novo sem perder a tela.
@@ -152,7 +159,9 @@ public class MainActivity extends Activity {
 
     private String presetLabel(int idx) {
         int[] ids = {R.string.preset_dynamic, R.string.preset_640_30,
-                R.string.preset_640_60, R.string.preset_light};
+                R.string.preset_640_60, R.string.preset_light,
+                R.string.preset_quality_30, R.string.preset_quality_60,
+                R.string.preset_very_light, R.string.preset_potato};
         return s(ids[idx]);
     }
 
@@ -191,6 +200,118 @@ public class MainActivity extends Activity {
                 .show();
     }
 
+    /** "O que ha de novo": uma vez por versao, na primeira abertura. */
+    private void maybeShowWhatsNew() {
+        SharedPreferences prefs = getSharedPreferences("xtream", MODE_PRIVATE);
+        if (prefs.getInt("last_seen_version", 0) >= 5) return;
+        prefs.edit().putInt("last_seen_version", 5).apply();
+        new AlertDialog.Builder(this)
+                .setTitle(s(R.string.whats_new_title))
+                .setMessage(s(R.string.whats_new_body))
+                .setPositiveButton(s(R.string.whats_new_close), null)
+                .show();
+    }
+
+
+    // ------------------------------------------------- Aviso de atualizacao
+    // Ao abrir, no maximo 1x/dia; o botao "Verificar
+    // atualizacao" (texto claro, abaixo do IP) verifica na hora.
+    // Consulta a release publica mais recente no GitHub (sem conta).
+    // Falha de rede na checagem automatica e silenciosa.
+
+    private String currentVersion() {
+        try {
+            return getPackageManager()
+                    .getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "1.1.3";
+        }
+    }
+
+    private void maybeCheckUpdate(final boolean manual) {
+        final SharedPreferences prefs =
+                getSharedPreferences("xtream", MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        if (!manual && now - prefs.getLong("last_update_check_ms", 0)
+                < 24L * 60 * 60 * 1000) {
+            return;
+        }
+        prefs.edit().putLong("last_update_check_ms", now).apply();
+        if (manual) toast(s(R.string.update_checking));
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try {
+                    final UpdateChecker.Release release =
+                            UpdateChecker.fetchLatest();
+                    final String current = currentVersion();
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            onUpdateResult(release, current, manual);
+                        }
+                    });
+                } catch (Exception e) {
+                    if (manual) {
+                        ui.post(new Runnable() {
+                            @Override public void run() {
+                                toast(s(R.string.update_failed));
+                            }
+                        });
+                    }
+                }
+            }
+        }, "verifica-atualizacao").start();
+    }
+
+    private void onUpdateResult(final UpdateChecker.Release release,
+                                final String current, boolean manual) {
+        if (isFinishing()) return;
+        if (!UpdateChecker.isNewer(release.tag, current)) {
+            if (manual) toast(s(R.string.update_up_to_date, current));
+            return;
+        }
+        log(s(R.string.update_log_available, release.tag, current));
+        SharedPreferences prefs = getSharedPreferences("xtream", MODE_PRIVATE);
+        if (!manual && release.tag.equals(
+                prefs.getString("update_dismissed_tag", ""))) {
+            return; // ja tocou "Depois" nesta versao; botao mostra de novo
+        }
+        if (updateDialogShowing || recorder.isRecording()) return;
+        updateDialogShowing = true;
+        String summary = UpdateChecker.summarize(release.body, 600);
+        new AlertDialog.Builder(this)
+                .setTitle(s(R.string.update_available_title, release.tag))
+                .setMessage(s(R.string.update_available_body,
+                        release.tag, current, summary))
+                .setPositiveButton(s(R.string.update_download),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                updateDialogShowing = false;
+                                try {
+                                    startActivity(new Intent(Intent.ACTION_VIEW,
+                                            Uri.parse(release.htmlUrl)));
+                                } catch (Exception ignored) {}
+                            }
+                        })
+                .setNegativeButton(s(R.string.update_later),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                updateDialogShowing = false;
+                                getSharedPreferences("xtream", MODE_PRIVATE)
+                                        .edit()
+                                        .putString("update_dismissed_tag", release.tag)
+                                        .apply();
+                            }
+                        })
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    @Override public void onCancel(DialogInterface dialog) {
+                        updateDialogShowing = false;
+                    }
+                })
+                .show();
+    }
+
     /** Reconstroi a tela no idioma novo, mantendo conexao e estado. */
     private void rebuildUi() {
         buildUi();
@@ -226,6 +347,8 @@ public class MainActivity extends Activity {
         refreshIp();
         log(s(R.string.log_welcome));
         log(s(R.string.log_put_ip));
+        maybeShowWhatsNew();
+        maybeCheckUpdate(false);
         running = true;
         new Thread(new Runnable() {
             @Override public void run() { serverLoop(); }
@@ -348,9 +471,37 @@ public class MainActivity extends Activity {
         header.addView(languageButton);
         content.addView(header);
 
-        ipView = label(s(R.string.phone_ip_placeholder), 14, C_MUTED, false);
-        ipView.setPadding(0, dp(2), 0, 0);
+        ipView = label(s(R.string.phone_ip_placeholder), 22, Color.WHITE, true);
+        ipView.setGravity(Gravity.CENTER);
+        ipView.setBackground(rounded(C_CARD, 14, C_GREEN_DARK));
+        ipView.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams ipLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        ipLp.setMargins(0, dp(8), 0, 0);
+        ipView.setLayoutParams(ipLp);
+        ipView.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { copyIp(); }
+        });
         content.addView(ipView);
+        TextView ipHint = label(s(R.string.ip_tap_copy), 12, C_MUTED, false);
+        ipHint.setGravity(Gravity.CENTER);
+        ipHint.setPadding(0, dp(3), 0, 0);
+        content.addView(ipHint);
+
+        // Botao com texto claro (emoji sozinho ninguem entende):
+        // "Verificar atualizacao" / "Check for updates" /
+        // "Buscar actualizaciones", largo e logo abaixo do IP.
+        updateButton = bigButton(s(R.string.update_check), C_CHIP);
+        updateButton.setTextSize(15);
+        LinearLayout.LayoutParams updLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(48));
+        updLp.setMargins(dp(4), dp(8), dp(4), dp(2));
+        updateButton.setLayoutParams(updLp);
+        updateButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { maybeCheckUpdate(true); }
+        });
+        content.addView(updateButton);
 
         statusView = label(s(R.string.status_waiting), 15, C_AMBER, true);
         statusView.setBackground(rounded(C_CARD, 12, C_STROKE));
@@ -381,14 +532,17 @@ public class MainActivity extends Activity {
         statsView.setPadding(0, dp(6), 0, dp(2));
         content.addView(statsView);
 
-        // Presets como chips (2x2).
-        for (int row = 0; row < 2; row++) {
+        // Presets como chips (2 colunas): dinamico, equilibrado, qualidade,
+        // 60 FPS, leve, muito leve e batata. Indices do protocolo sao
+        // estaveis; esta e so a ordem de exibicao.
+        final int[] displayOrder = {0, 1, 4, 2, 5, 3, 6, 7};
+        for (int row = 0; row < 4; row++) {
             LinearLayout line = new LinearLayout(this);
             line.setOrientation(LinearLayout.HORIZONTAL);
             for (int col = 0; col < 2; col++) {
-                final int idx = row * 2 + col;
+                final int idx = displayOrder[row * 2 + col];
                 Button b = bigButton(presetLabel(idx), C_CHIP);
-                b.setTextSize(14);
+                b.setTextSize(13);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(38), 1f);
                 lp.setMargins(dp(4), dp(3), dp(4), dp(3));
                 b.setLayoutParams(lp);
@@ -580,8 +734,23 @@ public class MainActivity extends Activity {
         }
     };
 
+    private void copyIp() {
+        String ip = currentIp != null ? currentIp : localIp();
+        if (ip == null) {
+            toast(s(R.string.no_network));
+            return;
+        }
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("PC_IP", ip));
+            toast(s(R.string.ip_copied, ip));
+            log(s(R.string.ip_copied, ip));
+        }
+    }
+
     private void refreshIp() {
         final String ip = localIp();
+        currentIp = ip;
         ui.post(new Runnable() {
             @Override public void run() {
                 ipView.setText(ip != null
@@ -684,7 +853,7 @@ public class MainActivity extends Activity {
         }
         recStartNs = System.nanoTime();
         boolean ok = recorder.start(localizedContext(), lastWidth, lastHeight,
-                presetIndex == 2 ? 60 : 30, new Mp4Recorder.Listener() {
+                (presetIndex == 2 || presetIndex == 5) ? 60 : 30, new Mp4Recorder.Listener() {
                     @Override public void onFinished(final String name) {
                         ui.post(new Runnable() {
                             @Override public void run() {

@@ -2,18 +2,20 @@
 <!-- Português (pt-BR e demais variantes de português). -->
 <resources>
     <string name="app_name">Xtream</string>
-    <string name="version_badge">"  v1.1.1  "</string>
+    <string name="version_badge">"  v1.1.3  "</string>
 
     <string name="language_title">Idioma</string>
     <string name="language_auto">Automático (idioma do celular)</string>
     <string name="language_auto_short">Auto</string>
     <string name="language_changed">Idioma: %1$s</string>
 
-    <string name="log_welcome">Xtream v1.1.1 (versão pública).</string>
+    <string name="log_welcome">Xtream v1.1.3 (versão pública).</string>
     <string name="log_put_ip">Coloque o IP acima no PERFORMER-AV.ini (PC_IP) e carregue o Xbox360Stream.xex.</string>
     <string name="phone_ip_placeholder">IP do celular: …</string>
     <string name="phone_ip">IP do celular: %1$s  (PC_IP do .ini)</string>
     <string name="no_network">Sem Wi-Fi/rede</string>
+    <string name="ip_tap_copy">Toque no IP para copiar · PC_IP no PERFORMER-AV.ini</string>
+    <string name="ip_copied">IP copiado: %1$s</string>
 
     <string name="status_waiting">● Aguardando o Xbox…</string>
     <string name="status_connected">Xbox conectado (%1$s)</string>
@@ -32,9 +34,13 @@
     <string name="finishing">Finalizando…</string>
 
     <string name="preset_dynamic">Dinâmico 30</string>
-    <string name="preset_640_30">640x480 · 30 FPS</string>
+    <string name="preset_640_30">Equilibrado 640x480 · 30 FPS</string>
     <string name="preset_640_60">640x480 · 60 FPS</string>
     <string name="preset_light">Leve Q45</string>
+    <string name="preset_quality_30">Qualidade 640x480 · 30 FPS</string>
+    <string name="preset_quality_60">Qualidade 640x480 · 60 FPS</string>
+    <string name="preset_very_light">Muito leve 426x320</string>
+    <string name="preset_potato">Batata 320x240</string>
 
     <string name="paused_log">Pausado (conexão com o Xbox continua viva).</string>
     <string name="resumed_log">Retomado.</string>
@@ -84,4 +90,16 @@
     <string name="rec_gallery_create_failed">Não foi possível criar o arquivo na galeria</string>
     <string name="rec_open_failed">Não foi possível abrir o arquivo de gravação</string>
     <string name="rec_folder_create_failed">Não foi possível criar a pasta Movies/360Stream</string>
+    <string name="whats_new_title">O que há de novo na v1.1.3</string>
+    <string name="whats_new_body">• Presets novos: Qualidade 640x480 (30 e 60 FPS), Muito leve 426x320 e Batata 320x240 pra jogo pesado ou Wi-Fi fraco. O preset 640x480 · 30 FPS agora se chama Equilibrado.\n\n• O IP do celular agora fica grande no topo da tela. Toque nele para copiar — é o PC_IP do PERFORMER-AV.ini.\n\n• Aviso de atualização: quando sair versão nova, o app mostra aqui com botão de baixar. Toque em "Verificar atualização" pra verificar agora.</string>
+    <string name="whats_new_close">Entendi</string>
+    <string name="update_check">Verificar atualização</string>
+    <string name="update_checking">Verificando atualização…</string>
+    <string name="update_up_to_date">Você já tem a versão mais nova (%1$s).</string>
+    <string name="update_failed">Não consegui verificar atualização. Confira a internet e tente de novo.</string>
+    <string name="update_available_title">Atualização disponível: %1$s</string>
+    <string name="update_available_body">Saiu uma versão nova do Xtream (%1$s). Você tem a %2$s.\n\n%3$s</string>
+    <string name="update_download">Baixar</string>
+    <string name="update_later">Depois</string>
+    <string name="update_log_available">Atualização disponível: %1$s (você tem a %2$s).</string>
 </resources>

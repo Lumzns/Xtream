@@ -9,8 +9,21 @@ and audio captured on the console by the `Xbox360Stream.xex` module
 (360Stream/PERFORMER-AV). On your phone you see the game screen in real time
 and record MP4 video (H.264 + AAC) with one tap.
 
-Current public version: **v1.1** — download the APK from the
+Current public version: **v1.1.3** — download the APK from the
 [releases page](../../releases).
+
+## What's new in v1.1.3
+
+- **Automatic language** — English, Português or Español, following
+  your phone language, with a manual selector (🌐) in the app.
+- **Phone IP big at the top** of the screen — tap it to copy. That IP
+  is the `PC_IP` value for `PERFORMER-AV.ini`.
+- **New quality presets**, including **Potato 320×240** for heavy
+  games or weak Wi-Fi (full list below).
+- **"What's new" screen** shown once after updating.
+- **Update notice** — when a new version is released, the app shows
+  it with a download button. It checks at most once a day; tap
+  **Check for updates** to check right away.
 
 Tested on a real RGH Xbox 360: 640×480 at about 24 FPS with audio and MP4
 recording working, including back-to-back recordings.
@@ -30,13 +43,14 @@ recording working, including back-to-back recordings.
 1. Install the APK from the [release](../../releases). Android will warn
    about an "unknown source" — that is normal for an APK outside the
    Play Store.
-2. Open **Xtream** and note the **phone IP** shown at the top of the app.
+2. Open **Xtream** and note the **phone IP** shown big at the top of
+   the app (tap it to copy).
 3. Edit `PERFORMER-AV.ini` on the USB drive: set `PC_IP` to **your
    phone's IP** (despite the name `PC_IP`, the phone IP goes here).
 4. Put `Xbox360Stream.xex` and `PERFORMER-AV.ini` loose in the **root of
    the USB drive** and plug the drive into the Xbox.
 5. Launch the game you want to record. Leave the app open on the
-   "Aguardando o Xbox..." (Waiting for the Xbox...) screen.
+   "Waiting for the Xbox..." screen.
 6. In **XBGuard**, open the *module loader* and load
    `Xbox360Stream.xex` **while already inside the game**.
 
@@ -47,25 +61,27 @@ recording working, including back-to-back recordings.
    > through the **XBGuard** *module loader*, already inside the game,
    > with the phone app waiting for the connection.
 
-7. Within a few seconds the app shows "Xbox conectado" (Xbox connected),
-   with picture and sound. Tap **● GRAVAR** (Record) to save the MP4 to
-   `Movies/360Stream`.
+7. Within a few seconds the app shows "Xbox connected", with picture
+   and sound. Tap **● RECORD** to save the MP4 to `Movies/360Stream`.
 
 ## Quality presets
 
 | Preset | When to use |
 |---|---|
-| Dinâmico 30 | Default — start with this one |
-| 640×480 · 30 FPS | Stable |
+| Dynamic 30 | Default — start with this one |
+| Balanced 640×480 · 30 FPS | Stable |
 | 640×480 · 60 FPS | Smoother; heavier on the game and the network |
-| Leve Q45 | Heavy game or breaking picture |
+| Light Q45 | Heavy game or breaking picture |
+| Quality 640×480 · 30 FPS Q75 | Sharper picture; heavier |
+| Quality 640×480 · 60 FPS Q75 | Sharpest and smoothest; heaviest |
+| Very light 426×320 Q40 | Heavy game or weak Wi-Fi |
+| Potato 320×240 Q35 | Weakest Wi-Fi / heaviest games |
 
 ## Stopping
 
-- For a quick pause, use **⏸ Pausar** (Pause) — the connection stays up.
-- **Preparar p/ fechar** (Prepare to close) stops capture in the module.
-  Wait for the "✅ Seguro descarregar o XEX agora" (Safe to unload the
-  XEX now) message. To use it again you must **restart the Xbox** and
+- For a quick pause, use **⏸ Pause** — the connection stays up.
+- **Prepare to close** stops capture in the module.
+  Wait for the "✅ Safe to unload the XEX now" message. To use it again you must **restart the Xbox** and
   load the module again inside the game — XBGuard has no unload button,
   and loading the module over the resident one does not reconnect.
 
@@ -77,7 +93,8 @@ recording working, including back-to-back recordings.
   the Xbox, launch the new game, and load the module again inside it.
   Within a single game, capture runs stably for minutes.
 - **Very heavy games may stutter** — the console captures and compresses
-  the picture while running the game. Use the **Leve Q45** preset.
+  the picture while running the game. Use **Light Q45**, **Very light**
+  or **Potato**.
 - Quality is that of a local 640×480 capture, not an HDMI capture card.
 
 ## Troubleshooting

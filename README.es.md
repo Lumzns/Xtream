@@ -9,8 +9,22 @@ audio capturados en la consola por el módulo `Xbox360Stream.xex`
 (360Stream/PERFORMER-AV). En el teléfono ves la pantalla del juego en
 tiempo real y grabas video MP4 (H.264 + AAC) con un toque.
 
-Versión pública actual: **v1.1** — descarga el APK desde la
+Versión pública actual: **v1.1.3** — descarga el APK desde la
 [página de releases](../../releases).
+
+## Novedades de la v1.1.3
+
+- **Idioma automático** — English, Português o Español, según el
+  idioma del teléfono, con selector manual (🌐) en la app.
+- **IP del teléfono grande arriba** en la pantalla — tócala para
+  copiarla. Esa IP es el valor de `PC_IP` en `PERFORMER-AV.ini`.
+- **Presets de calidad nuevos**, incluido **Patata 320×240** para
+  juegos pesados o Wi-Fi débil (lista completa abajo).
+- **Pantalla "Novedades"** que se muestra una vez después de
+  actualizar.
+- **Aviso de actualización** — cuando salga una versión nueva, la
+  app la muestra con botón de descarga. Comprueba como máximo 1 vez
+  al día; toca **Buscar actualizaciones** para comprobar al instante.
 
 Probado en un Xbox 360 RGH real: 640×480 a unos 24 FPS con audio y
 grabación MP4 funcionando, incluso grabaciones seguidas.
@@ -29,15 +43,15 @@ grabación MP4 funcionando, incluso grabaciones seguidas.
 
 1. Instala el APK de la [release](../../releases). Android avisará sobre
    "fuente desconocida" — es normal para un APK fuera de la Play Store.
-2. Abre **Xtream** y anota la **IP del teléfono** que se muestra arriba
-   en la app.
+2. Abre **Xtream** y anota la **IP del teléfono** que se muestra
+   grande arriba en la app (tócala para copiarla).
 3. Edita `PERFORMER-AV.ini` en el pendrive: define `PC_IP` con la **IP
    de tu teléfono** (a pesar del nombre `PC_IP`, ahí va la IP del
    teléfono).
 4. Pon `Xbox360Stream.xex` y `PERFORMER-AV.ini` sueltos en la **raíz del
    pendrive** y conecta el pendrive al Xbox.
 5. Abre el juego que quieres grabar. Deja la app abierta en la pantalla
-   "Aguardando o Xbox..." (Esperando al Xbox...).
+   "Esperando al Xbox...".
 6. En **XBGuard**, abre el *module loader* y carga
    `Xbox360Stream.xex` **ya dentro del juego**.
 
@@ -50,25 +64,27 @@ grabación MP4 funcionando, incluso grabaciones seguidas.
    > esperando la conexión.
 
 7. En pocos segundos la app muestra "Xbox conectado", con imagen y
-   sonido. Toca **● GRAVAR** (Grabar) para guardar el MP4 en
+   sonido. Toca **● GRABAR** para guardar el MP4 en
    `Movies/360Stream`.
 
 ## Presets de calidad
 
 | Preset | Cuándo usar |
 |---|---|
-| Dinâmico 30 | Predeterminado — empieza por este |
-| 640×480 · 30 FPS | Estable |
+| Dinámico 30 | Predeterminado — empieza por este |
+| Equilibrado 640×480 · 30 FPS | Estable |
 | 640×480 · 60 FPS | Más fluido; pesa más en el juego y en la red |
-| Leve Q45 | Juego pesado o imagen fallando |
+| Ligero Q45 | Juego pesado o imagen fallando |
+| Calidad 640×480 · 30 FPS Q75 | Imagen más nítida; pesa más |
+| Calidad 640×480 · 60 FPS Q75 | Más nítido y fluido; el más pesado |
+| Muy ligero 426×320 Q40 | Juego pesado o Wi-Fi débil |
+| Patata 320×240 Q35 | Wi-Fi más débil / juegos más pesados |
 
 ## Al terminar
 
-- Para una pausa rápida, usa **⏸ Pausar** (Pausar) — la conexión sigue
-  activa.
-- **Preparar p/ fechar** (Preparar para cerrar) detiene la captura en el
-  módulo. Espera el mensaje "✅ Seguro descarregar o XEX agora" (Seguro
-  descargar el XEX ahora). Para volver a usarlo hay que **reiniciar el
+- Para una pausa rápida, usa **⏸ Pausar** — la conexión sigue activa.
+- **Preparar para cerrar** detiene la captura en el módulo. Espera el
+  mensaje "✅ Seguro descargar el XEX ahora". Para volver a usarlo hay que **reiniciar el
   Xbox** y cargar el módulo de nuevo ya dentro del juego — XBGuard no
   tiene botón de descarga, y cargar el módulo sobre el que ya está
   residente no reconecta.
@@ -81,7 +97,8 @@ grabación MP4 funcionando, incluso grabaciones seguidas.
   juego nuevo y cargar el módulo de nuevo dentro de él. Dentro de un
   mismo juego, la captura funciona de forma estable por minutos.
 - **Un juego muy pesado puede tironear** — la consola captura y comprime
-  la imagen mientras corre el juego. Usa el preset **Leve Q45**.
+  la imagen mientras corre el juego. Usa **Ligero Q45**, **Muy ligero**
+  o **Patata**.
 - La calidad es la de una captura local de 640×480, no la de una
   capturadora HDMI.
 

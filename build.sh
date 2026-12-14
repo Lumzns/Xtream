@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 SDK="${ANDROID_SDK_ROOT:-$HOME/android-sdk}"
 BT="$SDK/build-tools/34.0.0"
 ANDROID_JAR="$SDK/platforms/android-34/android.jar"
-OUT="${1:-$HOME/workspace/your_files/Xtream-v1.1.1-publico.apk}"
+OUT="${1:-$HOME/workspace/your_files/Xtream-v1.1.3-publico.apk}"
 WORK=build
 rm -rf "$WORK"
 mkdir -p "$WORK/classes" "$WORK/dex" "$WORK/gen" "$(dirname "$OUT")"
