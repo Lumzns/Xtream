@@ -1,111 +1,112 @@
 # Xtream
 
-**Assista e grave a tela do seu Xbox 360 RGH direto no celular Android — sem placa de captura e sem PC.**
+**English** | [Português](README.pt-BR.md)
 
-O Xtream é um aplicativo Android que recebe, pela rede local, a imagem e o
-áudio capturados no console pelo módulo `Xbox360Stream.xex`
-(360Stream/PERFORMER-AV). No celular você vê a tela do jogo em tempo real e
-grava em MP4 (H.264 + AAC) com um toque.
+**Watch and record your RGH Xbox 360 screen straight on your Android phone — no capture card, no PC.**
 
-Versão pública atual: **v1.1** — baixe o APK na
-[página de releases](../../releases).
+Xtream is an Android app that receives, over your local network, the picture
+and audio captured on the console by the `Xbox360Stream.xex` module
+(360Stream/PERFORMER-AV). On your phone you see the game screen in real time
+and record MP4 video (H.264 + AAC) with one tap.
 
-Testado em um Xbox 360 RGH real: 640×480 a cerca de 24 FPS com áudio e
-gravação MP4 funcionando, incluindo gravações seguidas.
+Current public version: **v1.1** — download the APK from the
+[releases page](../../releases).
 
-## Requisitos
+Tested on a real RGH Xbox 360: 640×480 at about 24 FPS with audio and MP4
+recording working, including back-to-back recordings.
 
-- Xbox 360 com **RGH**
-- Celular Android e Xbox na **mesma rede local** (mesmo roteador;
-  cabo de rede no Xbox ajuda na estabilidade)
-- Pendrive com `Xbox360Stream.xex` e `PERFORMER-AV.ini` na **raiz**
-  (arquivos do pacote original do módulo — não incluídos neste
-  repositório; o zip do módulo está anexado à release)
-- **XBGuard** instalado no console, para carregar o módulo
+## Requirements
 
-## Instalação e uso
+- Xbox 360 with **RGH**
+- Android phone and Xbox on the **same local network** (same router;
+  a wired connection for the Xbox helps stability)
+- USB drive with `Xbox360Stream.xex` and `PERFORMER-AV.ini` in the **root**
+  (files from the module's original package — not included in this
+  repository; the module zip is attached to the release)
+- **XBGuard** installed on the console, to load the module
 
-1. Instale o APK da [release](../../releases). O Android vai avisar sobre
-   "fonte desconhecida" — é normal para APK fora da Play Store.
-2. Abra o **Xtream** e anote o **IP do celular** mostrado no topo do app.
-3. Edite o `PERFORMER-AV.ini` no pendrive: defina `PC_IP` com o **IP do
-   seu celular** (apesar do nome `PC_IP`, é o IP do celular que vai aqui).
-4. Coloque `Xbox360Stream.xex` e `PERFORMER-AV.ini` soltos na **raiz do
-   pendrive** e plugue o pendrive no Xbox.
-5. Abra o jogo que você quer gravar. Deixe o app aberto na tela
-   "Aguardando o Xbox..." (o log mostra
-   `Escutando em 0.0.0.0:36000, aguardando Xbox...`).
-6. No **XBGuard**, abra o *module loader* e carregue o
-   `Xbox360Stream.xex` **já dentro do jogo**.
+## Setup and usage
 
-   > ⚠️ **Importante:** o `Xbox360Stream.xex` é um **módulo**
-   > (*load module*), não um jogo. Ele **não funciona como plugin do
-   > DashLaunch** (colocar em slot de plugin foi testado e não conecta)
-   > e clicar nele no Aurora/XeXMenu não faz nada. O único caminho que
-   > funciona é carregar pelo *module loader* do **XBGuard**, já dentro
-   > do jogo, com o app do celular aguardando a conexão.
+1. Install the APK from the [release](../../releases). Android will warn
+   about an "unknown source" — that is normal for an APK outside the
+   Play Store.
+2. Open **Xtream** and note the **phone IP** shown at the top of the app.
+3. Edit `PERFORMER-AV.ini` on the USB drive: set `PC_IP` to **your
+   phone's IP** (despite the name `PC_IP`, the phone IP goes here).
+4. Put `Xbox360Stream.xex` and `PERFORMER-AV.ini` loose in the **root of
+   the USB drive** and plug the drive into the Xbox.
+5. Launch the game you want to record. Leave the app open on the
+   "Aguardando o Xbox..." (Waiting for the Xbox...) screen.
+6. In **XBGuard**, open the *module loader* and load
+   `Xbox360Stream.xex` **while already inside the game**.
 
-7. Em poucos segundos o app mostra "Xbox conectado", com imagem e som.
-   Toque em **● GRAVAR** para salvar o MP4 em `Movies/360Stream`.
+   > ⚠️ **Important:** `Xbox360Stream.xex` is a **load module**, not a
+   > game. It **does not work as a DashLaunch plugin** (putting it in a
+   > plugin slot was tested and does not connect), and launching it from
+   > Aurora/XeXMenu does nothing. The only working path is loading it
+   > through the **XBGuard** *module loader*, already inside the game,
+   > with the phone app waiting for the connection.
 
-## Presets de qualidade
+7. Within a few seconds the app shows "Xbox conectado" (Xbox connected),
+   with picture and sound. Tap **● GRAVAR** (Record) to save the MP4 to
+   `Movies/360Stream`.
 
-| Preset | Quando usar |
+## Quality presets
+
+| Preset | When to use |
 |---|---|
-| Dinâmico 30 | Padrão — comece por ele |
-| 640×480 · 30 FPS | Estável |
-| 640×480 · 60 FPS | Mais fluido; pesa mais no jogo e na rede |
-| Leve Q45 | Jogo pesado ou imagem falhando |
+| Dinâmico 30 | Default — start with this one |
+| 640×480 · 30 FPS | Stable |
+| 640×480 · 60 FPS | Smoother; heavier on the game and the network |
+| Leve Q45 | Heavy game or breaking picture |
 
-## Encerrando
+## Stopping
 
-- Para uma pausa rápida, use **⏸ Pausar** — a conexão continua ativa.
-- **Preparar p/ fechar** encerra a captura no módulo. Espere a mensagem
-  "✅ Seguro descarregar o XEX agora". Para voltar a usar, é preciso
-  **reiniciar o Xbox** e carregar o módulo de novo já dentro do jogo —
-  o XBGuard não tem botão de descarregar, e carregar o módulo por cima
-  do que já está residente não reconecta.
+- For a quick pause, use **⏸ Pausar** (Pause) — the connection stays up.
+- **Preparar p/ fechar** (Prepare to close) stops capture in the module.
+  Wait for the "✅ Seguro descarregar o XEX agora" (Safe to unload the
+  XEX now) message. To use it again you must **restart the Xbox** and
+  load the module again inside the game — XBGuard has no unload button,
+  and loading the module over the resident one does not reconnect.
 
-## Limitações conhecidas
+## Known limitations
 
-- **Trocar de jogo perde a conexão.** Abrir ou trocar de jogo com o
-  módulo já carregado trava a captura e derruba a conexão; tocar em um
-  preset não destrava. Recuperação: reiniciar o Xbox, abrir o jogo novo
-  e carregar o módulo de novo já dentro dele. Dentro de um mesmo jogo, a
-  captura roda de forma estável por minutos.
-- **Jogo muito pesado pode engasgar** — o console captura e comprime a
-  imagem enquanto roda o jogo. Use o preset **Leve Q45**.
-- A qualidade é a de uma captura local de 640×480, não a de uma
-  capturadora HDMI.
+- **Switching games drops the connection.** Launching or switching games
+  with the module already loaded freezes capture and drops the
+  connection; tapping a preset does not unfreeze it. Recovery: restart
+  the Xbox, launch the new game, and load the module again inside it.
+  Within a single game, capture runs stably for minutes.
+- **Very heavy games may stutter** — the console captures and compresses
+  the picture while running the game. Use the **Leve Q45** preset.
+- Quality is that of a local 640×480 capture, not an HDMI capture card.
 
-## Solução de problemas
+## Troubleshooting
 
-- O `PC_IP` do `.ini` precisa ser o IP que o app mostra **na hora** —
-  o IP do celular pode mudar ao reconectar no Wi-Fi.
-- Xbox e celular precisam estar no mesmo roteador. Desligue os dados
-  móveis do celular e, se o roteador tiver, o "isolamento de
-  clientes/AP isolation".
-- Não use o `.xex` como plugin do DashLaunch: assim ele não conecta.
-  Carregue pelo *module loader* do XBGuard, dentro do jogo.
-- Confira o log do app: `Escutando em 0.0.0.0:36000` significa que o
-  app está pronto; `Conexão aceita de ...` significa que o Xbox chegou
-  ao celular.
+- The `PC_IP` in the `.ini` must be the IP the app shows **right now** —
+  the phone IP can change when it reconnects to Wi-Fi.
+- Xbox and phone must be on the same router. Turn off mobile data on
+  the phone and, if your router has it, "client/AP isolation".
+- Do not use the `.xex` as a DashLaunch plugin: it will not connect
+  that way. Load it through the XBGuard *module loader*, inside the game.
+- Check the app log: listening on port 36000 means the app is ready;
+  an accepted connection means the Xbox reached the phone.
 
-## Compilando a partir do código
+## Building from source
 
-Java puro, sem Gradle/AndroidX. Requer OpenJDK 17 e Android SDK
-(`platforms;android-34`, `build-tools;34.0.0`) em `~/android-sdk`
-(ou definido em `$ANDROID_SDK_ROOT`):
+Pure Java, no Gradle/AndroidX. Requires OpenJDK 17 and the Android SDK
+(`platforms;android-34`, `build-tools;34.0.0`) in `~/android-sdk`
+(or set in `$ANDROID_SDK_ROOT`):
 
 ```bash
 ./build.sh
 ```
 
-O script gera uma chave de assinatura local (`debug.keystore`) se ela
-não existir. APKs compilados por você terão assinatura diferente da
-release oficial e não instalam por cima dela sem desinstalar antes.
+The script generates a local signing key (`debug.keystore`) if one does
+not exist. APKs you build yourself will have a different signature from
+the official release and will not install over it without uninstalling
+first.
 
-Teste de protocolo sem console (simulador do módulo na JVM):
+Protocol test without a console (module simulator on the JVM):
 
 ```bash
 javac -encoding UTF-8 -d /tmp/teste src/br/xtream/app/Protocol.java tests/HostReceiver.java
@@ -113,9 +114,9 @@ java -cp /tmp/teste HostReceiver 36001 &
 python3 tests/simulador_xex.py 127.0.0.1 36001
 ```
 
-## Créditos
+## Credits
 
-- Módulo `Xbox360Stream.xex` / PERFORMER-AV: créditos — **não achei**
-  o autor original.
-- O Xtream é um port não-oficial, feito por fã, do viewer de PC do
-  360Stream/PERFORMER-AV para Android. Não é afiliado à Microsoft.
+- `Xbox360Stream.xex` / PERFORMER-AV module: credits — **author not
+  found**.
+- Xtream is an unofficial fan-made Android port of the 360Stream /
+  PERFORMER-AV PC viewer. Not affiliated with Microsoft.
